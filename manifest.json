@@ -1,9 +1,12 @@
 {
-  "name": "日程自动规划",
-  "short_name": "日程",
+  "name": "时间管理 · 自动排程",
+  "short_name": "时间管理",
+  "description": "本地优先的日程自动规划器：任务、依赖、重复、日历订阅与日/周/月视图。",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f5f7",
-  "theme_color": "#f5f5f7",
-  "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png" }]
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "lang": "zh-CN",
+  "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }]
 }

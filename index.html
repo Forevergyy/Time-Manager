@@ -1,96 +1,288 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="日程">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#0f1117">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
-<title>日程自动规划</title>
+<title>时间管理 · 自动排程</title>
 </head>
 <body>
-<main>
-  <header>
-    <p id="date" class="date"></p>
-    <h1>日程安排</h1>
-    <p id="stats" class="stats"></p>
-  </header>
-
-  <div id="days" class="days"></div>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>时间线</h2>
-      <button id="export" class="btn small ghost">导出到日历</button>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">◷</div>
+      <div><b>时间管理</b><small>本地优先 · 自动排程</small></div>
     </div>
-    <div id="timeline" class="timeline"></div>
-  </section>
-
-  <section class="card" id="unplacedCard" hidden>
-    <h2>这一天放不下</h2>
-    <ul id="unplaced" class="list"></ul>
-  </section>
-
-  <section class="card">
-    <h2>待办</h2>
-    <p id="addTarget" class="hint"></p>
-    <input id="name" class="input" placeholder="要做什么，例如：写周报">
-    <div class="row">
-      <input id="minutes" class="input narrow" type="number" min="5" step="5" value="30" inputmode="numeric">
-      <span class="unit">分钟</span>
+    <nav class="nav" id="nav">
+      <button data-nav="day" class="on"><span>◐</span>日视图</button>
+      <button data-nav="week"><span>▤</span>周视图</button>
+      <button data-nav="month"><span>▦</span>月视图</button>
+      <button data-nav="inbox"><span>▣</span>收件箱 <em id="inboxCount" class="pill"></em></button>
+    </nav>
+    <div class="side-block">
+      <h4>今天</h4>
+      <div id="sideStats" class="side-stats"></div>
     </div>
-    <div class="chips">
-      <button class="chip" data-m="15">15 分</button>
-      <button class="chip" data-m="30">30 分</button>
-      <button class="chip" data-m="60">1 小时</button>
-      <button class="chip" data-m="120">2 小时</button>
+    <div class="side-spacer"></div>
+    <div class="side-actions">
+      <button id="themeToggle" class="btn ghost small">切换主题</button>
+      <button id="openSettings" class="btn ghost small">设置</button>
     </div>
-    <div class="seg" id="priSeg">
-      <button data-p="3">高</button>
-      <button data-p="2" class="on">中</button>
-      <button data-p="1">低</button>
-    </div>
-    <button id="addTask" class="btn full">添加待办</button>
-    <ul id="taskList" class="list"></ul>
-  </section>
+  </aside>
 
-  <section class="card">
-    <h2>固定时段</h2>
-    <p class="hint">开会、上课、吃饭等。可以按星期几重复，也可以只限所选的那一天，排程会绕开它们。</p>
-    <input id="fixName" class="input" placeholder="名称">
-    <div class="row">
-      <input id="fixStart" class="input" type="time" value="12:00">
-      <span class="unit">至</span>
-      <input id="fixEnd" class="input" type="time" value="13:00">
-    </div>
-    <div class="seg" id="fixSeg">
-      <button data-m="week" class="on">按星期重复</button>
-      <button data-m="date">仅所选日期</button>
-    </div>
-    <div id="weekChips" class="weeks"></div>
-    <button id="addFixed" class="btn full ghost">添加固定时段</button>
-    <ul id="fixedList" class="list"></ul>
-  </section>
+  <main class="main">
+    <header class="topbar">
+      <div class="title-wrap">
+        <p id="dateLabel" class="eyebrow"></p>
+        <h1 id="viewTitle">今天</h1>
+      </div>
+      <div class="top-actions">
+        <div class="seg" id="viewSeg">
+          <button data-view="day" class="on">日</button>
+          <button data-view="week">周</button>
+          <button data-view="month">月</button>
+        </div>
+        <button class="btn primary" id="newTaskBtn">＋ 新任务</button>
+      </div>
+    </header>
 
-  <section class="card">
-    <h2>导入日历</h2>
-    <p class="hint">从日历导出 .ics 文件后选择。所选日期的事件会被当作固定占用。</p>
-    <label class="btn full ghost file">选择 .ics 文件<input id="icsFile" type="file" accept=".ics,text/calendar"></label>
-    <ul id="calList" class="list"></ul>
-    <button id="clearCal" class="link">清除已导入的日历</button>
-  </section>
+    <div class="quickbar">
+      <span class="qicon">⚡</span>
+      <input id="quickInput" autocomplete="off" placeholder="快速添加：写周报 90m !高 @工作 明天 上午">
+      <button class="btn primary small" id="quickAddBtn">添加</button>
+    </div>
 
-  <button id="clear" class="link danger">清空全部数据</button>
-</main>
+    <section class="stats-grid" id="stats"></section>
+
+    <section id="dayView" class="view">
+      <div class="daystrip" id="dayStrip"></div>
+      <div class="day-grid">
+        <section class="card timeline-card">
+          <div class="card-head">
+            <h2>时间线</h2>
+            <div class="head-actions">
+              <button class="btn ghost small" id="exportDay">导出 ICS</button>
+            </div>
+          </div>
+          <div class="timeline-scroll">
+            <div id="timeline" class="timeline" data-drop-timeline></div>
+          </div>
+        </section>
+
+        <aside class="side-col">
+          <section class="card">
+            <div class="card-head"><h2>当日待办</h2><span class="hint" id="taskCount"></span></div>
+            <ul id="taskList" class="list"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>收件箱 / 逾期</h2>
+              <button class="btn ghost small" id="autoFill">自动排入</button>
+            </div>
+            <ul id="trayList" class="list"></ul>
+          </section>
+
+          <section class="card" id="unplacedCard" hidden>
+            <div class="card-head"><h2>未排下</h2></div>
+            <ul id="unplacedList" class="list"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>固定时段</h2></div>
+            <ul id="fixedList" class="list"></ul>
+            <div class="mini-form">
+              <input id="fixName" class="input" placeholder="名称，如：上课">
+              <div class="row">
+                <input id="fixStart" class="input" type="time" value="12:00">
+                <span class="arrow">→</span>
+                <input id="fixEnd" class="input" type="time" value="13:00">
+              </div>
+              <div class="seg small" id="fixSeg">
+                <button data-mode="week" class="on">每周</button>
+                <button data-mode="date">当天</button>
+              </div>
+              <div id="fixDays" class="weekchips"></div>
+              <button class="btn ghost small full" id="addFixed">添加固定时段</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="weekView" class="view" hidden></section>
+    <section id="monthView" class="view" hidden></section>
+    <section id="inboxView" class="view" hidden></section>
+  </main>
+</div>
+
+<nav class="mobile-nav" id="mobileNav">
+  <button data-nav="day" class="on">日</button>
+  <button data-nav="week">周</button>
+  <button data-nav="month">月</button>
+  <button data-nav="inbox">收件箱</button>
+  <button data-settings="1">设置</button>
+</nav>
+
+<dialog id="taskDialog" class="modal">
+  <form id="taskForm" method="dialog">
+    <header class="modal-head">
+      <h2 id="taskDialogTitle">编辑任务</h2>
+      <button type="button" class="icon-btn" id="taskClose" aria-label="关闭">✕</button>
+    </header>
+    <div class="form-grid">
+      <label class="full">名称<input id="tName" required maxlength="120"></label>
+      <label class="full">备注<textarea id="tNotes" rows="2" maxlength="1000"></textarea></label>
+      <label>时长（分钟）<input id="tMinutes" type="number" min="5" step="5" value="30"></label>
+      <label>优先级<select id="tPriority"><option value="3">高</option><option value="2" selected>中</option><option value="1">低</option></select></label>
+      <label>日期<input id="tDate" type="date"><small class="hint">留空 = 收件箱，自动排入</small></label>
+      <label>截止时间<input id="tDue" type="datetime-local"></label>
+      <label class="check"><input id="tDueHard" type="checkbox"> 硬截止（不得超时）</label>
+      <label>项目<input id="tProject" maxlength="40" placeholder="可选"></label>
+      <label>标签<input id="tTags" placeholder="逗号分隔"></label>
+      <label>偏好时段<select id="tPref"><option value="">不限</option><option value="morning">上午</option><option value="afternoon">下午</option><option value="evening">晚上</option></select></label>
+      <label>能量<select id="tEnergy"><option value="">不限</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></label>
+      <label>重复<select id="tRepeat"><option value="">不重复</option><option value="daily">每天</option><option value="weekdays">工作日</option><option value="weekly">每周</option></select></label>
+      <label>间隔（天/周）<input id="tInterval" type="number" min="1" max="30" value="1"></label>
+      <div class="full" id="tWeekDays"></div>
+      <label>重复截止<input id="tUntil" type="date"></label>
+      <label>提前提醒（分钟）<input id="tRemind" type="number" min="0" max="120" value="10"></label>
+      <label class="check"><input id="tLocked" type="checkbox"> 锁定位置（手动调整过）</label>
+      <label>手动开始<input id="tStart" type="time"><small class="hint">设置后此任务固定在当天该时刻</small></label>
+      <div class="full">
+        <h3>子任务</h3>
+        <ul id="tSubtasks" class="list compact"></ul>
+        <div class="row">
+          <input id="tSubInput" placeholder="添加子任务，回车确认">
+          <button type="button" id="tSubAdd" class="btn ghost small">添加</button>
+        </div>
+      </div>
+      <div class="full">
+        <h3>前置任务</h3>
+        <select id="tDeps" multiple size="4"></select>
+        <p class="hint">多选：这些任务完成后才会安排本任务。</p>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button type="button" class="btn danger ghost" id="tDelete">删除</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" id="taskCancel">取消</button>
+      <button type="submit" class="btn primary">保存</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="settingsDialog" class="modal wide">
+  <form id="settingsForm" method="dialog">
+    <header class="modal-head">
+      <h2>设置</h2>
+      <button type="button" class="icon-btn" id="settingsClose" aria-label="关闭">✕</button>
+    </header>
+    <div class="settings-body">
+      <section>
+        <h3>工作时段</h3>
+        <p class="hint">按星期几分别设置，可加多段（例如上午、下午）。排程只会落在这些时段内。</p>
+        <div id="workEditor" class="work-editor"></div>
+      </section>
+      <section>
+        <h3>排程规则</h3>
+        <div class="form-grid tight">
+          <label>事件前缓冲（分钟）<input id="sBufBefore" type="number" min="0" max="120"></label>
+          <label>事件后缓冲（分钟）<input id="sBufAfter" type="number" min="0" max="120"></label>
+          <label>任务之间间隔（分钟）<input id="sGap" type="number" min="0" max="60"></label>
+          <label>时间网格（分钟）<select id="sStep"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="30">30</option></select></label>
+          <label class="check"><input id="sSplitAllow" type="checkbox"> 允许拆分长任务</label>
+          <label class="check"><input id="sSplitAcross" type="checkbox"> 允许拆到次日</label>
+          <label>最小块（分钟）<input id="sSplitMin" type="number" min="5" max="240"></label>
+          <label>单块上限（分钟，0 = 不限）<input id="sSplitMax" type="number" min="0" max="720"></label>
+          <label>最多拆几块<input id="sSplitParts" type="number" min="1" max="12"></label>
+          <label>排期窗口<select id="sHorizon"><option value="1">当天</option><option value="3">未来 3 天</option><option value="7">未来 7 天</option></select></label>
+          <label>每日负载上限（分钟）<input id="sDayCap" type="number" min="30" max="1440"></label>
+          <label class="check"><input id="sAutoInbox" type="checkbox"> 收件箱任务自动排入窗口</label>
+          <label>重排方式<select id="sReschedule"><option value="full">全量重排</option><option value="stable">尽量保持原位</option></select></label>
+        </div>
+      </section>
+      <section>
+        <h3>能量时段</h3>
+        <div class="form-grid tight">
+          <label>高能量<input id="sEnergyHigh" placeholder="09:00-12:00"></label>
+          <label>中能量<input id="sEnergyMedium" placeholder="14:00-18:00"></label>
+          <label>低能量<input id="sEnergyLow" placeholder="19:00-22:00"></label>
+        </div>
+      </section>
+      <section>
+        <h3>显示</h3>
+        <div class="form-grid tight">
+          <label>主题<select id="sTheme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+          <label>时间格式<select id="sTimeFormat"><option value="24h">24 小时</option><option value="12h">12 小时</option></select></label>
+          <label>每周开始<select id="sWeekStart"><option value="1">周一</option><option value="0">周日</option></select></label>
+          <label>月视图样式<select id="sMonthStyle"><option value="dot">圆点</option><option value="bar">事件条</option><option value="count">数量</option></select></label>
+          <label class="check"><input id="sNotify" type="checkbox"> 浏览器提醒（页面打开时生效）</label>
+          <label>默认提前提醒（分钟）<input id="sRemindBefore" type="number" min="0" max="120"></label>
+        </div>
+      </section>
+      <section>
+        <h3>日历订阅</h3>
+        <p class="hint">支持 ICS 订阅地址；浏览器可能受 CORS 限制，失败时请改用文件导入。</p>
+        <div class="row">
+          <input id="subUrl" class="input grow" placeholder="https://…/calendar.ics 或 webcal://…">
+          <button type="button" class="btn ghost small" id="subAdd">添加订阅</button>
+        </div>
+        <ul id="subList" class="list"></ul>
+        <div class="row">
+          <label class="btn ghost small file">导入 .ics 文件<input id="icsFile" type="file" accept=".ics,text/calendar"></label>
+          <button type="button" class="btn ghost small" id="clearCal">清除导入事件</button>
+        </div>
+      </section>
+      <section>
+        <h3>数据</h3>
+        <div class="row wrap">
+          <button type="button" class="btn ghost small" id="exportJson">导出 JSON</button>
+          <button type="button" class="btn ghost small" id="importJsonBtn">导入 JSON</button>
+          <input id="importJson" type="file" accept="application/json" hidden>
+          <button type="button" class="btn ghost small" id="exportCsv">导出 CSV</button>
+          <button type="button" class="btn ghost small" id="exportMd">导出 Markdown</button>
+          <button type="button" class="btn ghost small" id="exportRangeIcs">导出 7 天 ICS</button>
+          <button type="button" class="btn ghost small" id="clearOverrides">清除手动调整</button>
+          <button type="button" class="btn danger ghost small" id="clearAll">清空全部数据</button>
+        </div>
+        <p class="hint">数据保存在本机 IndexedDB（localStorage 兜底），不会上传。</p>
+      </section>
+    </div>
+    <footer class="modal-foot">
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" id="settingsCancel">取消</button>
+      <button type="submit" class="btn primary">保存设置</button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<div id="updateBar" class="update-bar" hidden>有新版本可用 <button id="reloadBtn" class="btn small primary">刷新</button></div>
+
+<script src="state.js"></script>
 <script src="scheduler.js"></script>
 <script src="ics.js"></script>
 <script src="app.js"></script>
 <script>
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      if (!hadController) return;
+      reg.addEventListener("updatefound", () => {
+        const bar = document.getElementById("updateBar");
+        if (bar) bar.hidden = false;
+      });
+    });
+    document.getElementById("reloadBtn")?.addEventListener("click", () => location.reload());
+  }
 </script>
 </body>
 </html>
