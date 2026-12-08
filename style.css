@@ -98,3 +98,21 @@ h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
   background: repeating-linear-gradient(45deg, #ff9f0a 0 8px, #ffb340 8px 16px);
 }
 .block.cal { background: var(--cal); }
+.days { display: flex; gap: 6px; margin-bottom: 14px; }
+.day {
+  flex: 1; position: relative; font: inherit; border: 0; border-radius: 14px; padding: 8px 0;
+  background: var(--card); color: var(--text); text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.day small { display: block; font-size: 11px; color: var(--sub); }
+.day b { font-size: 17px; font-weight: 600; }
+.day.on { background: var(--blue); color: #fff; }
+.day.on small { color: rgba(255, 255, 255, 0.85); }
+.day i { position: absolute; bottom: 3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--blue); }
+.day.on i { background: #fff; }
+.weeks { display: flex; gap: 6px; margin-bottom: 12px; }
+.weeks[hidden] { display: none; }
+.wk { flex: 1; font: inherit; border: 0; border-radius: 50%; aspect-ratio: 1; background: var(--bg); color: var(--sub); }
+.wk.on { background: var(--blue); color: #fff; font-weight: 600; }
+.mv { padding: 0; font-size: 14px; }
+.list small.meta { font-size: 12px; }

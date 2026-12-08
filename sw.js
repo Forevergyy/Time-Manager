@@ -1,5 +1,5 @@
 // 离线缓存：首次联网打开后，之后断网也能用。改动前端文件时记得提高 CACHE 版本号。
-const CACHE = "time-manager-v2";
+const CACHE = "time-manager-v3";
 const FILES = ["./", "index.html", "style.css", "app.js", "scheduler.js", "ics.js", "manifest.json", "icon.png"];
 
 self.addEventListener("install", (e) => {

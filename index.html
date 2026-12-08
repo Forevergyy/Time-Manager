@@ -16,9 +16,11 @@
 <main>
   <header>
     <p id="date" class="date"></p>
-    <h1>今日安排</h1>
+    <h1>日程安排</h1>
     <p id="stats" class="stats"></p>
   </header>
+
+  <div id="days" class="days"></div>
 
   <section class="card">
     <div class="card-head">
@@ -29,12 +31,13 @@
   </section>
 
   <section class="card" id="unplacedCard" hidden>
-    <h2>放不下的待办</h2>
+    <h2>这一天放不下</h2>
     <ul id="unplaced" class="list"></ul>
   </section>
 
   <section class="card">
     <h2>待办</h2>
+    <p id="addTarget" class="hint"></p>
     <input id="name" class="input" placeholder="要做什么，例如：写周报">
     <div class="row">
       <input id="minutes" class="input narrow" type="number" min="5" step="5" value="30" inputmode="numeric">
@@ -46,7 +49,7 @@
       <button class="chip" data-m="60">1 小时</button>
       <button class="chip" data-m="120">2 小时</button>
     </div>
-    <div class="seg">
+    <div class="seg" id="priSeg">
       <button data-p="3">高</button>
       <button data-p="2" class="on">中</button>
       <button data-p="1">低</button>
@@ -57,20 +60,25 @@
 
   <section class="card">
     <h2>固定时段</h2>
-    <p class="hint">开会、吃饭等固定时间。排程会绕开它们。</p>
+    <p class="hint">开会、上课、吃饭等。可以按星期几重复，也可以只限所选的那一天，排程会绕开它们。</p>
     <input id="fixName" class="input" placeholder="名称">
     <div class="row">
       <input id="fixStart" class="input" type="time" value="12:00">
       <span class="unit">至</span>
       <input id="fixEnd" class="input" type="time" value="13:00">
     </div>
+    <div class="seg" id="fixSeg">
+      <button data-m="week" class="on">按星期重复</button>
+      <button data-m="date">仅所选日期</button>
+    </div>
+    <div id="weekChips" class="weeks"></div>
     <button id="addFixed" class="btn full ghost">添加固定时段</button>
     <ul id="fixedList" class="list"></ul>
   </section>
 
   <section class="card">
     <h2>导入日历</h2>
-    <p class="hint">从电脑或 iPhone 日历导出 .ics 文件后选择。当天事件会被当作固定占用。</p>
+    <p class="hint">从日历导出 .ics 文件后选择。所选日期的事件会被当作固定占用。</p>
     <label class="btn full ghost file">选择 .ics 文件<input id="icsFile" type="file" accept=".ics,text/calendar"></label>
     <ul id="calList" class="list"></ul>
     <button id="clearCal" class="link">清除已导入的日历</button>
