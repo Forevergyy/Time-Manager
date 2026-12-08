@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="日程">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<title>日程自动规划</title>
+</head>
+<body>
+<main>
+  <header>
+    <p id="date" class="date"></p>
+    <h1>今日安排</h1>
+    <p id="stats" class="stats"></p>
+  </header>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>时间线</h2>
+      <button id="export" class="btn small ghost">导出到日历</button>
+    </div>
+    <div id="timeline" class="timeline"></div>
+  </section>
+
+  <section class="card" id="unplacedCard" hidden>
+    <h2>放不下的待办</h2>
+    <ul id="unplaced" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>待办</h2>
+    <input id="name" class="input" placeholder="要做什么，例如：写周报">
+    <div class="row">
+      <input id="minutes" class="input narrow" type="number" min="5" step="5" value="30" inputmode="numeric">
+      <span class="unit">分钟</span>
+    </div>
+    <div class="chips">
+      <button class="chip" data-m="15">15 分</button>
+      <button class="chip" data-m="30">30 分</button>
+      <button class="chip" data-m="60">1 小时</button>
+      <button class="chip" data-m="120">2 小时</button>
+    </div>
+    <div class="seg">
+      <button data-p="3">高</button>
+      <button data-p="2" class="on">中</button>
+      <button data-p="1">低</button>
+    </div>
+    <button id="addTask" class="btn full">添加待办</button>
+    <ul id="taskList" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>固定时段</h2>
+    <p class="hint">开会、吃饭等固定时间。排程会绕开它们。</p>
+    <input id="fixName" class="input" placeholder="名称">
+    <div class="row">
+      <input id="fixStart" class="input" type="time" value="12:00">
+      <span class="unit">至</span>
+      <input id="fixEnd" class="input" type="time" value="13:00">
+    </div>
+    <button id="addFixed" class="btn full ghost">添加固定时段</button>
+    <ul id="fixedList" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>导入日历</h2>
+    <p class="hint">从电脑或 iPhone 日历导出 .ics 文件后选择。当天事件会被当作固定占用。</p>
+    <label class="btn full ghost file">选择 .ics 文件<input id="icsFile" type="file" accept=".ics,text/calendar"></label>
+    <ul id="calList" class="list"></ul>
+    <button id="clearCal" class="link">清除已导入的日历</button>
+  </section>
+
+  <button id="clear" class="link danger">清空全部数据</button>
+</main>
+<script src="scheduler.js"></script>
+<script src="ics.js"></script>
+<script src="app.js"></script>
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
